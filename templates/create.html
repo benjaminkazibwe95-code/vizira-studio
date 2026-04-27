@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Video — Vizara Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F5C518;--gold-dim:rgba(245,197,24,0.1);--gold-border:rgba(245,197,24,0.2);--bg:#080C12;--bg2:#0C1118;--bg3:#111820;--text:#E8EDF5;--muted:#6B7A8D;--border:rgba(255,255,255,0.07);--green:#22C55E;--red:#ef4444;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+nav{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(8,12,18,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.nav-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:900;text-decoration:none;color:white;letter-spacing:-0.5px;}
+.nav-logo em{color:var(--gold);font-style:normal;}
+.nav-right{display:flex;align-items:center;gap:14px;}
+.nav-plan{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:4px 10px;border-radius:100px;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);}
+.nav-back{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px;transition:color .2s;}
+.nav-back:hover{color:white;}
+
+.layout{display:flex;flex:1;}
+aside{width:220px;background:var(--bg2);border-right:1px solid var(--border);padding:20px 0;flex-shrink:0;position:sticky;top:58px;height:calc(100vh - 58px);}
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:11px 20px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s,background .2s;border-left:2px solid transparent;}
+.sidebar-link:hover{color:white;background:rgba(255,255,255,0.03);}
+.sidebar-link.active{color:var(--gold);border-left-color:var(--gold);background:var(--gold-dim);}
+.sidebar-link .icon{font-size:16px;width:20px;text-align:center;}
+.sidebar-divider{height:1px;background:var(--border);margin:10px 16px;}
+
+main{flex:1;padding:32px 28px;max-width:820px;}
+
+/* TABS */
+.tabs{display:flex;gap:0;margin-bottom:28px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:4px;width:fit-content;}
+.tab-btn{padding:9px 22px;border-radius:9px;border:none;background:none;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:color .2s,background .2s;}
+.tab-btn.active{background:var(--bg3);color:white;box-shadow:0 1px 4px rgba(0,0,0,0.3);}
+
+/* FORM */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;}
+.section-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:6px;letter-spacing:-0.5px;}
+.section-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+
+.fg{margin-bottom:18px;}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:7px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:12px 14px;font-size:14px;background:var(--bg3);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;color:white;outline:none;font-family:inherit;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;}
+.fg textarea{resize:vertical;min-height:120px;line-height:1.6;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,197,24,0.08);}
+.fg input.invalid,.fg select.invalid,.fg textarea.invalid{border-color:var(--red);}
+.fg select option{background:#111820;}
+.char-count{font-size:11px;color:var(--muted);text-align:right;margin-top:4px;}
+.char-count.warn{color:var(--gold);}
+.char-count.over{color:var(--red);}
+
+.options-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px;}
+.option-card{background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .2s;}
+.option-card:hover{border-color:rgba(245,197,24,0.3);}
+.option-card input[type=radio]{display:none;}
+.option-card.selected{border-color:var(--gold);background:var(--gold-dim);}
+.option-icon{font-size:20px;margin-bottom:6px;}
+.option-name{font-size:13px;font-weight:700;}
+.option-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* FILE DROP */
+.file-drop{border:2px dashed rgba(255,255,255,0.1);border-radius:12px;padding:40px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative;}
+.file-drop:hover,.file-drop.dragover{border-color:var(--gold);background:var(--gold-dim);}
+.file-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.drop-icon{font-size:36px;margin-bottom:10px;}
+.drop-title{font-size:15px;font-weight:600;margin-bottom:5px;}
+.drop-sub{font-size:13px;color:var(--muted);}
+.file-selected{margin-top:12px;font-size:13px;color:var(--green);font-weight:600;}
+
+/* SUBMIT */
+.submit-row{display:flex;align-items:center;gap:14px;margin-top:6px;}
+.submit-btn{padding:13px 32px;background:var(--gold);color:#080C12;font-size:15px;font-weight:700;border:none;border-radius:10px;cursor:pointer;font-family:inherit;transition:filter .2s,transform .15s;letter-spacing:-0.2px;display:flex;align-items:center;gap:8px;}
+.submit-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px);}
+.submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+.submit-btn .spinner{display:none;width:16px;height:16px;border:2px solid rgba(8,12,18,0.3);border-top-color:#080C12;border-radius:50%;animation:spin .7s linear infinite;}
+.submit-btn.loading .btn-text{display:none;}
+.submit-btn.loading .spinner{display:block;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.submit-note{font-size:12px;color:var(--muted);}
+
+/* ERROR BANNER */
+.ui-error{display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#f87171;font-size:13px;padding:12px 14px;border-radius:10px;margin-bottom:16px;align-items:flex-start;gap:10px;}
+.ui-error.visible{display:flex;}
+.ui-error::before{content:'⚠';flex-shrink:0;}
+.dismiss-btn{margin-left:auto;background:none;border:none;color:#f87171;cursor:pointer;font-size:16px;padding:0;opacity:0.6;line-height:1;}
+.dismiss-btn:hover{opacity:1;}
+
+/* JOB PROGRESS */
+.job-progress-card{display:none;background:var(--bg2);border:1px solid var(--gold-border);border-radius:14px;padding:22px;margin-top:20px;}
+.job-progress-card.visible{display:block;animation:fadeUp .3s ease both;}
+.progress-bar-wrap{background:rgba(255,255,255,0.06);border-radius:4px;height:8px;overflow:hidden;margin:12px 0 8px;}
+.progress-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),#f59e0b);transition:width .6s ease;}
+.progress-msg{font-size:13px;color:var(--muted);}
+.progress-done{display:none;margin-top:14px;padding:14px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:10px;text-align:center;}
+.progress-done.visible{display:block;}
+.progress-done a{display:inline-block;margin-top:10px;background:var(--green);color:#080C12;font-size:14px;font-weight:700;padding:10px 24px;border-radius:8px;text-decoration:none;}
+.progress-failed{display:none;margin-top:14px;padding:14px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:10px;}
+.progress-failed.visible{display:block;}
+.progress-failed p{font-size:13px;color:#f87171;margin-bottom:10px;}
+.progress-failed button{background:none;border:1px solid rgba(239,68,68,0.3);color:#f87171;font-size:13px;font-weight:600;padding:7px 16px;border-radius:7px;cursor:pointer;font-family:inherit;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:768px){
+  aside{display:none;}
+  main{padding:20px 16px;}
+  .options-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">Vizara<em>Studio</em></a>
+  <div class="nav-right">
+    <span class="nav-plan">{{ user.plan }}</span>
+    <a href="/dashboard" class="nav-back">← Dashboard</a>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside>
+    <a href="/dashboard" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    <a href="/create" class="sidebar-link active"><span class="icon">🎬</span> Create Video</a>
+    <a href="/library" class="sidebar-link"><span class="icon">📁</span> My Library</a>
+    <div class="sidebar-divider"></div>
+    <a href="/upgrade" class="sidebar-link"><span class="icon">⚡</span> Upgrade</a>
+  </aside>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('script')">✍️ Script to Video</button>
+      <button class="tab-btn" onclick="switchTab('polish')">✂️ Polish Video</button>
+    </div>
+
+    <!-- Error Banner -->
+    <div class="ui-error" id="uiError">
+      <span id="uiErrorText"></span>
+      <button class="dismiss-btn" onclick="hideError()">×</button>
+    </div>
+
+    <!-- ── SCRIPT TO VIDEO ── -->
+    <div id="tab-script">
+      <div class="card">
+        <div class="section-title">Script to Video</div>
+        <div class="section-sub">Type your script below and we'll generate a complete video with AI voice, captions, and music.</div>
+
+        <div class="fg">
+          <label>Your Script *</label>
+          <textarea id="script" name="script" placeholder="Write what you want your video to say...&#10;&#10;Example: 'Are you tired of working 9-5? Here are 3 ways to make money online from Uganda. Number one: Sell products on TikTok shop...'" maxlength="2000" oninput="updateCharCount(this, 'scriptCount', 2000)"></textarea>
+          <div class="char-count" id="scriptCount">0 / 2000</div>
+        </div>
+
+        <div class="fg">
+          <label>Video Style</label>
+          <div class="options-grid" id="styleOptions">
+            <label class="option-card selected" onclick="selectOption('style','dark',this)">
+              <input type="radio" name="style" value="dark" checked>
+              <div class="option-icon">🌑</div>
+              <div class="option-name">Dark</div>
+              <div class="option-desc">Bold & modern</div>
+            </label>
+            <label class="option-card" onclick="selectOption('style','cinema',this)">
+              <input type="radio" name="style" value="cinema">
+              <div class="option-icon">🎥</div>
+              <div class="option-name">Cinema</div>
+              <div class="option-desc">Black & epic</div>
+            </label>
+            <label class="option-card" onclick="selectOption('style','neon',this)">
+              <input type="radio" name="style" value="neon">
+              <div class="option-icon">💜</div>
+              <div class="option-name">Neon</div>
+              <div class="option-desc">Vibrant glow</div>
+            </label>
+            <label class="option-card" onclick="selectOption('style','light',this)">
+              <input type="radio" name="style" value="light">
+              <div class="option-icon">☀️</div>
+              <div class="option-name">Light</div>
+              <div class="option-desc">Clean & bright</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>AI Voice</label>
+          <select id="voice" name="voice">
+            <option value="neutral">🎤 Neutral English</option>
+            <option value="deep">🎤 Deep Male</option>
+            <option value="female">🎤 Female Voice</option>
+            <option value="nigerian">🇳🇬 Nigerian Accent</option>
+            <option value="swahili">🇰🇪 Swahili Accent</option>
+            <option value="ugandan">🇺🇬 Ugandan Accent</option>
+            <option value="fast">⚡ Fast Paced</option>
+            <option value="calm">😌 Calm & Slow</option>
+            <option value="energetic">🔥 Energetic</option>
+          </select>
+        </div>
+
+        <div class="fg">
+          <label>Background Music</label>
+          <select id="music" name="music">
+            <option value="none">🔇 No Music</option>
+            <option value="motivational">🔥 Motivational</option>
+            <option value="calm">🎵 Calm Beat</option>
+            <option value="hiphop">🎧 Hip Hop</option>
+            <option value="corporate">💼 Corporate</option>
+          </select>
+        </div>
+
+        <div class="submit-row">
+          <button class="submit-btn" id="scriptBtn" onclick="submitScript()">
+            <span class="btn-text">🎬 Render Video</span>
+            <span class="spinner"></span>
+          </button>
+          <span class="submit-note">Usually ready in 1–3 minutes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── POLISH VIDEO ── -->
+    <div id="tab-polish" style="display:none;">
+      <div class="card">
+        <div class="section-title">Polish Your Video</div>
+        <div class="section-sub">Upload your raw footage and we'll add professional captions, music, and branding.</div>
+
+        <div class="fg">
+          <label>Upload Video *</label>
+          <div class="file-drop" id="fileDrop" ondragover="handleDrag(event,true)" ondragleave="handleDrag(event,false)" ondrop="handleDrop(event)">
+            <input type="file" id="videoFile" accept="video/mp4,video/quicktime,video/x-msvideo,video/webm" onchange="handleFileSelect(this)">
+            <div class="drop-icon">📁</div>
+            <div class="drop-title">Drop video here or click to browse</div>
+            <div class="drop-sub">MP4, MOV, AVI, WebM · Max 200MB</div>
+            <div class="file-selected" id="fileSelectedName" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Background Music</label>
+          <select id="polishMusic" name="music">
+            <option value="none">🔇 No Music</option>
+            <option value="motivational">🔥 Motivational</option>
+            <option value="calm">🎵 Calm Beat</option>
+            <option value="hiphop">🎧 Hip Hop</option>
+            <option value="corporate">💼 Corporate</option>
+          </select>
+        </div>
+
+        <div class="submit-row">
+          <button class="submit-btn" id="polishBtn" onclick="submitPolish()">
+            <span class="btn-text">✂️ Polish Video</span>
+            <span class="spinner"></span>
+          </button>
+          <span class="submit-note">Processing time depends on file size</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOB PROGRESS CARD -->
+    <div class="job-progress-card" id="progressCard">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <strong style="font-size:15px;" id="progressTitle">Rendering your video...</strong>
+        <span id="progressPct" style="font-size:13px;color:var(--gold);font-weight:700;">0%</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="progress-msg" id="progressMsg">Starting render engine...</div>
+
+      <div class="progress-done" id="progressDone">
+        <div style="font-size:22px;margin-bottom:6px;">🎉</div>
+        <strong>Your video is ready!</strong>
+        <br>
+        <a id="downloadLink" href="#">⬇ Download Video</a>
+      </div>
+
+      <div class="progress-failed" id="progressFailed">
+        <p id="failedMsg">Render failed. Please try again.</p>
+        <button onclick="resetForm()">↺ Try Again</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // FIX 2: Scoped state — no globals
+  const State = {
+    currentJobId: null,
+    pollInterval: null,
+    pollAttempts: 0,
+    selectedStyle: 'dark',
+    selectedFile: null,
+  };
+
+  /* ── Error handling ── */
+  function showError(msg) {
+    const el = document.getElementById('uiError');
+    document.getElementById('uiErrorText').textContent = msg;
+    el.classList.add('visible');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  window.hideError = function() {
+    document.getElementById('uiError').classList.remove('visible');
+  };
+
+  /* ── Tabs ── */
+  window.switchTab = function(tab) {
+    document.getElementById('tab-script').style.display = tab === 'script' ? 'block' : 'none';
+    document.getElementById('tab-polish').style.display = tab === 'polish' ? 'block' : 'none';
+    document.querySelectorAll('.tab-btn').forEach(function(b, i) {
+      b.classList.toggle('active', (tab === 'script' && i === 0) || (tab === 'polish' && i === 1));
+    });
+    window.hideError();
+    resetProgress();
+  };
+
+  /* ── Style selector ── */
+  window.selectOption = function(group, value, el) {
+    document.querySelectorAll('#styleOptions .option-card').forEach(function(c) {
+      c.classList.remove('selected');
+    });
+    el.classList.add('selected');
+    State.selectedStyle = value;
+  };
+
+  /* ── Char counter ── */
+  window.updateCharCount = function(el, countId, max) {
+    const count = el.value.length;
+    const countEl = document.getElementById(countId);
+    countEl.textContent = count + ' / ' + max;
+    countEl.className = 'char-count' + (count > max * 0.9 ? ' warn' : '') + (count >= max ? ' over' : '');
+  };
+
+  /* ── File drop ── */
+  window.handleDrag = function(e, over) {
+    e.preventDefault();
+    document.getElementById('fileDrop').classList.toggle('dragover', over);
+  };
+  window.handleDrop = function(e) {
+    e.preventDefault();
+    document.getElementById('fileDrop').classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+      setFile(e.dataTransfer.files[0]);
+    }
+  };
+  window.handleFileSelect = function(input) {
+    if (input.files.length) setFile(input.files[0]);
+  };
+
+  function setFile(file) {
+    // FIX 4: Frontend file validation
+    if (file.size > 200 * 1024 * 1024) {
+      showError('File is too large. Maximum size is 200MB.');
+      return;
+    }
+    const allowed = ['video/mp4','video/quicktime','video/x-msvideo','video/webm'];
+    if (!allowed.includes(file.type)) {
+      showError('Invalid file type. Please upload MP4, MOV, AVI, or WebM.');
+      return;
+    }
+    State.selectedFile = file;
+    const nameEl = document.getElementById('fileSelectedName');
+    nameEl.textContent = '✓ ' + file.name + ' (' + (file.size / 1024 / 1024).toFixed(1) + 'MB)';
+    nameEl.style.display = 'block';
+    window.hideError();
+  }
+
+  /* ── Progress UI ── */
+  function showProgress() {
+    document.getElementById('progressCard').classList.add('visible');
+    document.getElementById('progressDone').classList.remove('visible');
+    document.getElementById('progressFailed').classList.remove('visible');
+  }
+  function updateProgress(data) {
+    document.getElementById('progressFill').style.width = data.progress + '%';
+    document.getElementById('progressPct').textContent = data.progress + '%';
+    document.getElementById('progressMsg').textContent = data.message;
+  }
+  function showDone(outputUrl) {
+    document.getElementById('progressTitle').textContent = '🎉 Video Ready!';
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressPct').textContent = '100%';
+    document.getElementById('progressDone').classList.add('visible');
+    document.getElementById('downloadLink').href = '/download/' + State.currentJobId;
+  }
+  function showFailed(error) {
+    document.getElementById('progressTitle').textContent = '❌ Render Failed';
+    document.getElementById('progressFailed').classList.add('visible');
+    document.getElementById('failedMsg').textContent = error || 'Render failed. Please try again.';
+  }
+  window.resetForm = function() {
+    stopPolling();
+    resetProgress();
+    window.hideError();
+  };
+  function resetProgress() {
+    document.getElementById('progressCard').classList.remove('visible');
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('progressPct').textContent = '0%';
+    document.getElementById('progressMsg').textContent = 'Starting...';
+    document.getElementById('progressDone').classList.remove('visible');
+    document.getElementById('progressFailed').classList.remove('visible');
+    document.getElementById('progressTitle').textContent = 'Rendering your video...';
+  }
+
+  /* ── FIX 3: Smart polling ── */
+  function startPolling(jobId) {
+    stopPolling();
+    State.currentJobId = jobId;
+    State.pollAttempts  = 0;
+    showProgress();
+
+    function tick() {
+      State.pollAttempts++;
+      if (State.pollAttempts > 150) { stopPolling(); return; } // 15 min safety
+
+      fetch('/api/job/' + jobId)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.error) { showError(data.error); stopPolling(); return; }
+          updateProgress(data);
+          if (data.status === 'done') {
+            stopPolling();
+            showDone(data.output_url);
+            enableBtn('scriptBtn'); enableBtn('polishBtn');
+          } else if (data.status === 'failed') {
+            stopPolling();
+            showFailed(data.error);
+            enableBtn('scriptBtn'); enableBtn('polishBtn');
+          }
+        })
+        .catch(function() { /* network blip — keep polling */ });
+
+      // Back off after 20 attempts (1 min)
+      if (State.pollAttempts === 20 && State.pollInterval) {
+        clearInterval(State.pollInterval);
+        State.pollInterval = setInterval(tick, 8000);
+      }
+    }
+
+    tick();
+    State.pollInterval = setInterval(tick, 4000);
+  }
+
+  function stopPolling() {
+    if (State.pollInterval) { clearInterval(State.pollInterval); State.pollInterval = null; }
+  }
+
+  function disableBtn(id) {
+    const btn = document.getElementById(id);
+    if (btn) { btn.disabled = true; btn.classList.add('loading'); }
+  }
+  function enableBtn(id) {
+    const btn = document.getElementById(id);
+    if (btn) { btn.disabled = false; btn.classList.remove('loading'); }
+  }
+
+  /* ── Submit: Script to Video ── */
+  window.submitScript = function() {
+    window.hideError();
+    const script = document.getElementById('script').value.trim();
+    if (!script || script.length < 10) {
+      showError('Please write a script (at least 10 characters).');
+      document.getElementById('script').classList.add('invalid');
+      return;
+    }
+    if (script.length > 2000) {
+      showError('Script too long. Maximum 2000 characters.');
+      return;
+    }
+
+    disableBtn('scriptBtn');
+    resetProgress();
+
+    const formData = new FormData();
+    formData.append('job_type', 'script_to_video');
+    formData.append('script',   script);
+    formData.append('style',    State.selectedStyle);
+    formData.append('voice',    document.getElementById('voice').value);
+    formData.append('music',    document.getElementById('music').value);
+
+    fetch('/create', { method: 'POST', body: formData })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.error) {
+          showError(data.error);
+          enableBtn('scriptBtn');
+          return;
+        }
+        startPolling(data.job_id);
+      })
+      .catch(function() {
+        showError('Network error. Please check your connection and try again.');
+        enableBtn('scriptBtn');
+      });
+  };
+
+  /* ── Submit: Polish Video ── */
+  window.submitPolish = function() {
+    window.hideError();
+    if (!State.selectedFile) {
+      showError('Please select a video file to upload.');
+      return;
+    }
+
+    disableBtn('polishBtn');
+    resetProgress();
+
+    const formData = new FormData();
+    formData.append('job_type', 'polish_video');
+    formData.append('video',    State.selectedFile);
+    formData.append('music',    document.getElementById('polishMusic').value);
+
+    fetch('/create', { method: 'POST', body: formData })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.error) {
+          showError(data.error);
+          enableBtn('polishBtn');
+          return;
+        }
+        startPolling(data.job_id);
+      })
+      .catch(function() {
+        showError('Upload failed. Check connection or try a smaller file.');
+        enableBtn('polishBtn');
+      });
+  };
+
+  // Handle hash routing
+  if (window.location.hash === '#polish') {
+    window.switchTab('polish');
+  }
+
+})();
+</script>
+</body>
+</html>

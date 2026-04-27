@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Vizara Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F5C518;--gold-dim:rgba(245,197,24,0.1);--gold-border:rgba(245,197,24,0.2);--bg:#080C12;--bg2:#0C1118;--bg3:#111820;--text:#E8EDF5;--muted:#6B7A8D;--border:rgba(255,255,255,0.07);--green:#22C55E;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px;}
+nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:900;}
+.logo em{color:var(--gold);font-style:normal;}
+.logo small{font-size:11px;color:var(--muted);font-family:'DM Sans',sans-serif;margin-left:8px;text-transform:uppercase;letter-spacing:1px;}
+h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:20px;}
+.flash{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;}
+.flash-success{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);color:#4ade80;}
+.flash-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#f87171;}
+.stats{display:flex;gap:14px;margin-bottom:28px;flex-wrap:wrap;}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;min-width:140px;}
+.stat-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;}
+.stat-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:900;letter-spacing:-1px;}
+table{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:14px;border-collapse:collapse;overflow:hidden;}
+th{padding:11px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;border-bottom:1px solid var(--border);}
+td{padding:13px 16px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;text-transform:uppercase;}
+.badge-free{background:rgba(107,119,141,0.15);color:var(--muted);}
+.badge-weekly{background:rgba(245,197,24,0.15);color:var(--gold);}
+.badge-monthly{background:rgba(34,197,94,0.12);color:var(--green);}
+.badge-autopost{background:rgba(59,130,246,0.12);color:#60a5fa;}
+.activate-form{display:flex;gap:6px;align-items:center;}
+.activate-form select{padding:5px 8px;font-size:12px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:white;font-family:inherit;}
+.activate-form button{padding:5px 12px;font-size:12px;font-weight:700;background:var(--gold);color:#080C12;border:none;border-radius:6px;cursor:pointer;font-family:inherit;}
+.activate-form button:hover{filter:brightness(1.08);}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Vizara<em>Studio</em><small>Admin</small></div>
+  <a href="/" style="color:var(--muted);font-size:13px;text-decoration:none;">← Back to site</a>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}{% for cat, msg in messages %}
+<div class="flash flash-{{ cat }}">{{ msg }}</div>
+{% endfor %}{% endif %}
+{% endwith %}
+
+<h1>👤 All Users ({{ users|length }})</h1>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-label">Total Users</div>
+    <div class="stat-val">{{ users|length }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Pro Users</div>
+    <div class="stat-val" style="color:var(--gold);">{{ users|selectattr('plan','ne','free')|list|length }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Free Trial</div>
+    <div class="stat-val">{{ users|selectattr('plan','eq','free')|list|length }}</div>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Phone</th>
+      <th>Plan</th>
+      <th>Joined</th>
+      <th>Jobs</th>
+      <th>Activate</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.name }}</td>
+      <td style="color:var(--muted);">{{ u.email }}</td>
+      <td style="color:var(--muted);">{{ u.phone or '—' }}</td>
+      <td><span class="badge badge-{{ u.plan }}">{{ u.plan }}</span></td>
+      <td style="color:var(--muted);">{{ u.created_at[:10] if u.created_at else '—' }}</td>
+      <td>{{ u.jobs|length if u.jobs else 0 }}</td>
+      <td>
+        <form method="POST" action="/admin/activate" class="activate-form">
+          <input type="hidden" name="email" value="{{ u.email }}">
+          <select name="plan">
+            <option value="free">Free</option>
+            <option value="weekly" {% if u.plan=='weekly' %}selected{% endif %}>Weekly</option>
+            <option value="monthly" {% if u.plan=='monthly' %}selected{% endif %}>Monthly</option>
+            <option value="autopost" {% if u.plan=='autopost' %}selected{% endif %}>AutoPost</option>
+          </select>
+          <button type="submit">Activate</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</body>
+</html>

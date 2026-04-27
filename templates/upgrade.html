@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upgrade — Vizara Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F5C518;--gold-dim:rgba(245,197,24,0.1);--gold-border:rgba(245,197,24,0.2);--bg:#080C12;--bg2:#0C1118;--bg3:#111820;--text:#E8EDF5;--muted:#6B7A8D;--border:rgba(255,255,255,0.07);--green:#22C55E;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+nav{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(8,12,18,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:900;text-decoration:none;color:white;letter-spacing:-0.5px;}
+.nav-logo em{color:var(--gold);font-style:normal;}
+.nav-back{color:var(--muted);text-decoration:none;font-size:14px;}
+.nav-back:hover{color:white;}
+main{max-width:900px;margin:0 auto;padding:48px 28px;}
+.page-title{font-family:'Syne',sans-serif;font-size:32px;font-weight:900;text-align:center;margin-bottom:8px;letter-spacing:-1px;}
+.page-sub{font-size:15px;color:var(--muted);text-align:center;margin-bottom:40px;}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:32px;}
+.price-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;padding:26px 22px;transition:transform .2s;}
+.price-card:hover{transform:translateY(-3px);}
+.price-card.featured{border-color:var(--gold);position:relative;}
+.featured-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--gold);color:#080C12;font-size:10px;font-weight:800;padding:3px 12px;border-radius:100px;white-space:nowrap;text-transform:uppercase;letter-spacing:.5px;}
+.price-name{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:12px;}
+.price-card.featured .price-name{color:var(--gold);}
+.price-amount{font-family:'Syne',sans-serif;font-size:28px;font-weight:900;line-height:1;margin-bottom:2px;letter-spacing:-1px;}
+.price-amount small{font-size:13px;font-weight:500;color:var(--muted);font-family:'DM Sans',sans-serif;}
+.price-period{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.price-features{list-style:none;margin-bottom:20px;display:flex;flex-direction:column;gap:8px;}
+.price-features li{font-size:13px;color:#94a3b8;display:flex;align-items:flex-start;gap:7px;}
+.check{color:var(--green);font-weight:800;flex-shrink:0;}
+.pay-btn{display:block;width:100%;padding:12px;background:rgba(255,255,255,.06);color:white;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;font-family:inherit;transition:all .2s;}
+.price-card.featured .pay-btn{background:var(--gold);color:#080C12;border-color:transparent;}
+.pay-btn:hover{filter:brightness(1.1);}
+
+.how-to-pay{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;}
+.how-to-pay h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:16px;}
+.pay-steps{display:flex;flex-direction:column;gap:12px;}
+.pay-step{display:flex;gap:14px;align-items:flex-start;}
+.pay-step-num{width:28px;height:28px;background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--gold);flex-shrink:0;}
+.pay-step p{font-size:14px;line-height:1.6;color:var(--muted);}
+.pay-step strong{color:var(--text);}
+.whatsapp-btn{display:inline-flex;align-items:center;gap:8px;margin-top:20px;background:#25D366;color:white;font-size:14px;font-weight:700;padding:12px 24px;border-radius:10px;text-decoration:none;transition:filter .2s;}
+.whatsapp-btn:hover{filter:brightness(1.1);}
+.flash{padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:20px;}
+.flash-success{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);color:#4ade80;}
+@media(max-width:640px){.price-grid{grid-template-columns:1fr 1fr;}.page-grid{grid-template-columns:1fr;}}
+@media(max-width:420px){.price-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">Vizara<em>Studio</em></a>
+  <a href="/dashboard" class="nav-back">← Dashboard</a>
+</nav>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}{% for cat, msg in messages %}
+  <div class="flash flash-{{ cat }}">{{ msg }}</div>
+  {% endfor %}{% endif %}
+  {% endwith %}
+
+  <div class="page-title">Upgrade Your Plan</div>
+  <div class="page-sub">Currently on <strong style="color:var(--gold)">{{ user.plan }}</strong> · Pay via MTN MoMo or Airtel Money</div>
+
+  <div class="price-grid">
+    <div class="price-card">
+      <div class="price-name">Weekly Pro</div>
+      <div class="price-amount">UGX 3,000<small>/week</small></div>
+      <div class="price-period">7 days access</div>
+      <ul class="price-features">
+        <li><span class="check">✓</span> 20 videos/day</li>
+        <li><span class="check">✓</span> No watermark</li>
+        <li><span class="check">✓</span> All 4 styles</li>
+        <li><span class="check">✓</span> All 9 AI voices</li>
+        <li><span class="check">✓</span> 1080p export</li>
+      </ul>
+      <button class="pay-btn" onclick="scrollToPay('weekly')">Pay UGX 3,000</button>
+    </div>
+    <div class="price-card featured">
+      <div class="featured-badge">Best Value</div>
+      <div class="price-name">Monthly Pro</div>
+      <div class="price-amount">UGX 9,000<small>/mo</small></div>
+      <div class="price-period">30 days access</div>
+      <ul class="price-features">
+        <li><span class="check">✓</span> 50 videos/day</li>
+        <li><span class="check">✓</span> No watermark</li>
+        <li><span class="check">✓</span> Priority rendering</li>
+        <li><span class="check">✓</span> All features</li>
+      </ul>
+      <button class="pay-btn" onclick="scrollToPay('monthly')">Pay UGX 9,000</button>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Auto Post</div>
+      <div class="price-amount">UGX 10,000<small>/mo</small></div>
+      <div class="price-period">Daily auto-generation</div>
+      <ul class="price-features">
+        <li><span class="check">✓</span> 5 videos/day auto-queued</li>
+        <li><span class="check">✓</span> Set topic once</li>
+        <li><span class="check">✓</span> No watermark</li>
+        <li><span class="check">✓</span> 100 renders/day</li>
+      </ul>
+      <button class="pay-btn" onclick="scrollToPay('autopost')">Pay UGX 10,000</button>
+    </div>
+  </div>
+
+  <div class="how-to-pay" id="howToPay">
+    <h3>📱 How to Pay & Activate</h3>
+    <div class="pay-steps">
+      <div class="pay-step">
+        <div class="pay-step-num">1</div>
+        <p>Send payment to <strong>MTN MoMo: 0772 XXX XXX</strong> or <strong>Airtel: 0752 XXX XXX</strong> — Name: <strong>Vizara Studio</strong></p>
+      </div>
+      <div class="pay-step">
+        <div class="pay-step-num">2</div>
+        <p>Take a screenshot of your payment confirmation</p>
+      </div>
+      <div class="pay-step">
+        <div class="pay-step-num">3</div>
+        <p>Send the screenshot + <strong>your email ({{ user.email }})</strong> + chosen plan on WhatsApp</p>
+      </div>
+      <div class="pay-step">
+        <div class="pay-step-num">4</div>
+        <p>We'll activate your account <strong>within 1 hour</strong> (usually faster!)</p>
+      </div>
+    </div>
+    <a href="https://wa.me/256700000000?text=Hi! I paid for Vizara Studio. My email is {{ user.email }}. Plan: " class="whatsapp-btn" id="waLink" target="_blank">
+      💬 Send Proof on WhatsApp
+    </a>
+  </div>
+</main>
+<script>
+function scrollToPay(plan) {
+  var labels = { weekly: 'Weekly Pro - UGX 3,000', monthly: 'Monthly Pro - UGX 9,000', autopost: 'Auto Post - UGX 10,000' };
+  var waLink = document.getElementById('waLink');
+  if (waLink) {
+    waLink.href = 'https://wa.me/256700000000?text=Hi! I paid for Vizara Studio. My email is {{ user.email }}. Plan: ' + encodeURIComponent(labels[plan] || plan);
+  }
+  document.getElementById('howToPay').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

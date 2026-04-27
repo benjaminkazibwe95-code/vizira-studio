@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Vizara Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F5C518;--gold-dim:rgba(245,197,24,0.1);--gold-border:rgba(245,197,24,0.2);--bg:#080C12;--bg2:#0C1118;--bg3:#111820;--text:#E8EDF5;--muted:#6B7A8D;--border:rgba(255,255,255,0.07);--green:#22C55E;--red:#ef4444;--blue:#3b82f6;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+
+/* NAV */
+nav{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(8,12,18,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.nav-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:900;text-decoration:none;color:white;letter-spacing:-0.5px;}
+.nav-logo em{color:var(--gold);font-style:normal;}
+.nav-right{display:flex;align-items:center;gap:14px;}
+.nav-plan{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:4px 10px;border-radius:100px;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);}
+.nav-user{font-size:13px;color:var(--muted);font-weight:500;}
+.nav-logout{font-size:13px;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:7px;border:1px solid var(--border);transition:color .2s,border-color .2s;}
+.nav-logout:hover{color:white;border-color:rgba(255,255,255,0.15);}
+
+/* LAYOUT */
+.layout{display:flex;flex:1;}
+aside{width:220px;background:var(--bg2);border-right:1px solid var(--border);padding:20px 0;flex-shrink:0;position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto;}
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:11px 20px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s,background .2s;border-left:2px solid transparent;}
+.sidebar-link:hover{color:white;background:rgba(255,255,255,0.03);}
+.sidebar-link.active{color:var(--gold);border-left-color:var(--gold);background:var(--gold-dim);}
+.sidebar-link .icon{font-size:16px;width:20px;text-align:center;}
+.sidebar-divider{height:1px;background:var(--border);margin:10px 16px;}
+
+main{flex:1;padding:32px 28px;max-width:960px;}
+
+/* FLASH */
+.flash{padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:20px;display:flex;align-items:flex-start;gap:8px;}
+.flash-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#f87171;}
+.flash-success{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);color:#4ade80;}
+.flash-error::before{content:'⚠';}
+.flash-success::before{content:'✓';}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:28px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px 18px;}
+.stat-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;}
+.stat-value{font-family:'Syne',sans-serif;font-size:28px;font-weight:900;color:white;line-height:1;letter-spacing:-1px;}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+.stat-card.warn .stat-value{color:var(--gold);}
+.stat-card.danger .stat-value{color:var(--red);}
+
+/* TRIAL BANNER */
+.trial-banner{background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:12px;padding:14px 18px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.trial-banner p{font-size:14px;color:var(--text);}
+.trial-banner strong{color:var(--gold);}
+.trial-banner a{background:var(--gold);color:#080C12;font-size:13px;font-weight:700;padding:8px 18px;border-radius:8px;text-decoration:none;white-space:nowrap;}
+
+/* QUICK CREATE */
+.section-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:16px;letter-spacing:-0.5px;}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:32px;}
+.quick-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;padding:22px 20px;text-decoration:none;color:var(--text);transition:border-color .2s,transform .2s;}
+.quick-card:hover{border-color:rgba(245,197,24,0.3);transform:translateY(-2px);}
+.quick-icon{font-size:28px;margin-bottom:10px;}
+.quick-card h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:5px;}
+.quick-card p{font-size:13px;color:var(--muted);line-height:1.5;}
+
+/* RECENT JOBS */
+.jobs-table{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.jobs-header{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;padding:12px 18px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);border-bottom:1px solid var(--border);}
+.job-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);align-items:center;transition:background .15s;}
+.job-row:last-child{border-bottom:none;}
+.job-row:hover{background:rgba(255,255,255,0.02);}
+.job-type{font-size:13px;font-weight:600;}
+.job-type small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px;}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:100px;text-transform:uppercase;letter-spacing:0.5px;}
+.badge-queued{background:rgba(107,119,141,0.15);color:var(--muted);}
+.badge-processing{background:rgba(59,130,246,0.15);color:#60a5fa;}
+.badge-done{background:rgba(34,197,94,0.12);color:var(--green);}
+.badge-failed{background:rgba(239,68,68,0.12);color:#f87171;}
+.job-progress-wrap{background:rgba(255,255,255,0.06);border-radius:3px;height:4px;overflow:hidden;}
+.job-progress-fill{height:100%;border-radius:3px;background:var(--gold);transition:width .5s;}
+.job-actions a,.job-actions button{font-size:12px;color:var(--gold);text-decoration:none;background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;border:1px solid var(--gold-border);font-family:inherit;transition:background .2s;}
+.job-actions a:hover,.job-actions button:hover{background:var(--gold-dim);}
+.job-error-text{font-size:11px;color:#f87171;margin-top:3px;}
+.empty-jobs{text-align:center;padding:48px 20px;color:var(--muted);}
+.empty-jobs .empty-icon{font-size:40px;margin-bottom:12px;}
+.empty-jobs p{font-size:14px;margin-bottom:16px;}
+.empty-jobs a{color:var(--gold);text-decoration:none;font-weight:600;}
+
+/* LIVE JOBS (polling UI) */
+.live-job-card{background:var(--bg2);border:1px solid var(--gold-border);border-radius:12px;padding:16px 18px;margin-bottom:14px;animation:fadeUp .4s ease both;}
+.live-job-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.live-job-title{font-size:14px;font-weight:600;}
+.live-progress-bar{background:rgba(255,255,255,0.06);border-radius:4px;height:6px;overflow:hidden;margin-bottom:6px;}
+.live-progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),#f59e0b);transition:width .6s ease;}
+.live-job-msg{font-size:12px;color:var(--muted);}
+.live-job-done{border-color:rgba(34,197,94,0.3);}
+.live-job-failed{border-color:rgba(239,68,68,0.3);}
+.retry-btn{font-size:12px;color:#f87171;background:none;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:4px 10px;cursor:pointer;font-family:inherit;margin-top:6px;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:768px){
+  aside{display:none;}
+  .quick-grid{grid-template-columns:1fr;}
+  .jobs-header,.job-row{grid-template-columns:2fr 1fr 1fr;}
+  .jobs-header>*:last-child,.job-row>*:last-child{display:none;}
+  main{padding:20px 16px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo">Vizara<em>Studio</em></a>
+  <div class="nav-right">
+    <span class="nav-plan">{{ user.plan }}</span>
+    <span class="nav-user">{{ user.name }}</span>
+    <a href="/logout" class="nav-logout">Logout</a>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside>
+    <a href="/dashboard" class="sidebar-link active"><span class="icon">🏠</span> Dashboard</a>
+    <a href="/create" class="sidebar-link"><span class="icon">🎬</span> Create Video</a>
+    <a href="/library" class="sidebar-link"><span class="icon">📁</span> My Library</a>
+    <div class="sidebar-divider"></div>
+    <a href="/upgrade" class="sidebar-link"><span class="icon">⚡</span> Upgrade</a>
+    <a href="/logout" class="sidebar-link"><span class="icon">🚪</span> Logout</a>
+  </aside>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}{% endif %}
+    {% endwith %}
+
+    {% if user.plan == 'free' %}
+    <div class="trial-banner">
+      <p>⏱ Free trial: <strong>{{ trial_remaining or 'Expired' }}</strong> remaining · 
+         Today: <strong>{{ today_count }}/3</strong> videos used</p>
+      <a href="/upgrade">Upgrade Now →</a>
+    </div>
+    {% endif %}
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Plan</div>
+        <div class="stat-value" style="font-size:20px;text-transform:capitalize;">{{ user.plan }}</div>
+        <div class="stat-sub">Current plan</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Today</div>
+        <div class="stat-value">{{ today_count }}</div>
+        <div class="stat-sub">videos rendered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total</div>
+        <div class="stat-value">{{ user.jobs|length }}</div>
+        <div class="stat-sub">all-time jobs</div>
+      </div>
+    </div>
+
+    <!-- Live job tracker (FIX 1,2,3) -->
+    <div id="liveJobs"></div>
+
+    <div class="section-title">Quick Create</div>
+    <div class="quick-grid">
+      <a href="/create#script" class="quick-card">
+        <div class="quick-icon">✍️</div>
+        <h3>Script to Video</h3>
+        <p>Type a script, pick a voice and style — get a complete video in minutes.</p>
+      </a>
+      <a href="/create#polish" class="quick-card">
+        <div class="quick-icon">✂️</div>
+        <h3>Polish My Video</h3>
+        <p>Upload raw footage and add captions, music, and lower-thirds.</p>
+      </a>
+    </div>
+
+    <div class="section-title">Recent Jobs</div>
+    <div class="jobs-table">
+      <div class="jobs-header">
+        <div>Job</div>
+        <div>Status</div>
+        <div>Progress</div>
+        <div>Actions</div>
+      </div>
+
+      {% if jobs %}
+      {% for job in jobs %}
+      <div class="job-row" id="row-{{ job.id }}">
+        <div class="job-type">
+          {{ 'Script → Video' if job.type == 'script_to_video' else 'Polish Video' }}
+          <small>{{ job.created_at[:10] if job.created_at else '' }}</small>
+        </div>
+        <div>
+          <span class="badge badge-{{ job.status }}">
+            {% if job.status == 'processing' %}⟳ {% endif %}{{ job.status }}
+          </span>
+          {% if job.error %}<div class="job-error-text">{{ job.error[:60] }}</div>{% endif %}
+        </div>
+        <div>
+          <div class="job-progress-wrap">
+            <div class="job-progress-fill" style="width:{{ job.progress }}%"></div>
+          </div>
+        </div>
+        <div class="job-actions">
+          {% if job.status == 'done' and job.output_url %}
+          <a href="/download/{{ job.id }}">⬇ Download</a>
+          {% elif job.status == 'failed' %}
+          <span style="font-size:11px;color:#f87171;">Failed</span>
+          {% else %}
+          <span style="font-size:11px;color:var(--muted);">Waiting...</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="empty-jobs">
+        <div class="empty-icon">🎬</div>
+        <p>No videos yet. Create your first one!</p>
+        <a href="/create">Start Creating →</a>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+<script>
+/* ===================================================
+   FIX 2: Scoped JobTracker — zero global state
+   FIX 3: Smart polling — slows down, stops when done
+   FIX 5: UI error display instead of alert()
+=================================================== */
+const JobTracker = (function() {
+  const activePolls = {};   // job_id → { interval, attempt }
+  const MAX_ATTEMPTS = 120; // 10 min max @ 5s interval
+
+  function showLiveJob(jobId, data) {
+    const container = document.getElementById('liveJobs');
+    let card = document.getElementById('live-' + jobId);
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'live-' + jobId;
+      card.className = 'live-job-card';
+      container.prepend(card);
+    }
+
+    const isDone   = data.status === 'done';
+    const isFailed = data.status === 'failed';
+    card.className = 'live-job-card' + (isDone ? ' live-job-done' : isFailed ? ' live-job-failed' : '');
+
+    let actionsHtml = '';
+    if (isDone && data.output_url) {
+      actionsHtml = `<a href="/download/${jobId}" style="color:var(--green);font-weight:700;font-size:13px;">⬇ Download Video</a>`;
+    } else if (isFailed) {
+      actionsHtml = `<div style="color:#f87171;font-size:12px;margin-top:4px;">${data.error || 'Render failed'}</div>
+        <button class="retry-btn" onclick="window.location='/create'">↺ Try Again</button>`;
+    }
+
+    card.innerHTML = `
+      <div class="live-job-top">
+        <span class="live-job-title">
+          ${isDone ? '✅' : isFailed ? '❌' : '⟳'} 
+          ${data.status === 'done' ? 'Video Ready!' : data.message}
+        </span>
+        <span class="badge badge-${data.status}">${data.status}</span>
+      </div>
+      <div class="live-progress-bar">
+        <div class="live-progress-fill" style="width:${data.progress}%"></div>
+      </div>
+      <div class="live-job-msg">${data.message}</div>
+      ${actionsHtml}
+    `;
+  }
+
+  function stopPoll(jobId) {
+    if (activePolls[jobId]) {
+      clearInterval(activePolls[jobId].interval);
+      delete activePolls[jobId];
+    }
+  }
+
+  function poll(jobId) {
+    if (activePolls[jobId]) return; // already polling
+
+    let attempts = 0;
+    // FIX 3: Start at 3s, back off to 8s after 10 attempts
+    function tick() {
+      attempts++;
+      if (attempts > MAX_ATTEMPTS) {
+        stopPoll(jobId);
+        return;
+      }
+
+      fetch(`/api/job/${jobId}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) { stopPoll(jobId); return; }
+          showLiveJob(jobId, data);
+          if (data.status === 'done' || data.status === 'failed') {
+            stopPoll(jobId);
+            // Reload job list after short delay
+            setTimeout(() => window.location.reload(), 2000);
+          }
+        })
+        .catch(() => { /* network error — keep trying */ });
+
+      // Back off interval after 10 attempts
+      if (attempts === 10 && activePolls[jobId]) {
+        clearInterval(activePolls[jobId].interval);
+        activePolls[jobId].interval = setInterval(tick, 8000);
+      }
+    }
+
+    tick(); // immediate first check
+    activePolls[jobId] = { interval: setInterval(tick, 3000), attempts: 0 };
+  }
+
+  return { poll, stopPoll };
+})();
+
+// Auto-poll any in-progress jobs on page load
+document.querySelectorAll('.badge-processing, .badge-queued').forEach(function(el) {
+  const row = el.closest('[id^="row-"]');
+  if (row) {
+    const jobId = row.id.replace('row-', '');
+    JobTracker.poll(jobId);
+  }
+});
+
+// Expose for use by create page
+window.JobTracker = JobTracker;
+</script>
+</body>
+</html>

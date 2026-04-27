@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vizara Studio — Make Professional Videos in Minutes</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #F5C518;
+  --gold-dim: rgba(245,197,24,0.12);
+  --gold-border: rgba(245,197,24,0.2);
+  --bg: #080C12;
+  --bg2: #0C1118;
+  --bg3: #111820;
+  --text: #E8EDF5;
+  --muted: #6B7A8D;
+  --card-border: rgba(255,255,255,0.06);
+  --green: #22C55E;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* NOISE TEXTURE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+/* NAV */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  background: rgba(8,12,18,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--card-border);
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 19px;
+  font-weight: 900;
+  text-decoration: none;
+  color: white;
+  letter-spacing: -0.5px;
+}
+.nav-logo em { color: var(--gold); font-style: normal; }
+.nav-links { display: flex; gap: 8px; align-items: center; }
+.nav-login {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: color .2s;
+}
+.nav-login:hover { color: white; }
+.nav-start {
+  background: var(--gold);
+  color: #080C12;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: filter .2s, transform .15s;
+  letter-spacing: 0.2px;
+}
+.nav-start:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+/* HERO */
+.hero {
+  position: relative;
+  padding: 100px 28px 80px;
+  text-align: center;
+  overflow: hidden;
+}
+/* Radial glow */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 700px;
+  height: 500px;
+  background: radial-gradient(ellipse at center, rgba(245,197,24,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-inner { max-width: 760px; margin: 0 auto; position: relative; z-index: 1; }
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--gold-dim);
+  border: 1px solid var(--gold-border);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 100px;
+  margin-bottom: 28px;
+  animation: fadeUp 0.6s ease both;
+}
+.hero-tag::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(38px, 6.5vw, 72px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -2.5px;
+  margin-bottom: 22px;
+  animation: fadeUp 0.7s 0.1s ease both;
+}
+h1 .accent { color: var(--gold); }
+.hero-sub {
+  font-size: 17px;
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 520px;
+  margin: 0 auto 40px;
+  font-weight: 400;
+  animation: fadeUp 0.7s 0.2s ease both;
+}
+.hero-btns {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeUp 0.7s 0.3s ease both;
+}
+.btn-primary {
+  background: var(--gold);
+  color: #080C12;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 16px 34px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: all .2s;
+  letter-spacing: -0.2px;
+}
+.btn-primary:hover { filter: brightness(1.08); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(245,197,24,0.25); }
+.btn-secondary {
+  background: transparent;
+  border: 1.5px solid var(--card-border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 16px 28px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: all .2s;
+}
+.btn-secondary:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.04); }
+
+/* SOCIAL PROOF STRIP */
+.proof-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 36px;
+  font-size: 13px;
+  color: var(--muted);
+  animation: fadeUp 0.7s 0.4s ease both;
+}
+.proof-avatars {
+  display: flex;
+}
+.proof-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  margin-left: -8px;
+  background: linear-gradient(135deg, #334155, #1e293b);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.proof-avatar:first-child { margin-left: 0; }
+.stars { color: var(--gold); letter-spacing: -1px; font-size: 12px; }
+
+/* VIDEO DEMO MOCKUP */
+.demo-wrap {
+  max-width: 720px;
+  margin: 60px auto 0;
+  position: relative;
+  animation: fadeUp 0.8s 0.5s ease both;
+}
+.demo-frame {
+  background: var(--bg3);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.demo-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(245,197,24,0.04), transparent 60%);
+}
+.demo-bars {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  height: 60px;
+}
+.demo-bar {
+  width: 6px;
+  border-radius: 3px;
+  background: var(--gold);
+  opacity: 0.6;
+  animation: barPulse 1.4s ease-in-out infinite;
+}
+.demo-bar:nth-child(1){height:30%;animation-delay:0s}
+.demo-bar:nth-child(2){height:65%;animation-delay:0.1s}
+.demo-bar:nth-child(3){height:90%;animation-delay:0.2s}
+.demo-bar:nth-child(4){height:50%;animation-delay:0.3s}
+.demo-bar:nth-child(5){height:80%;animation-delay:0.4s}
+.demo-bar:nth-child(6){height:40%;animation-delay:0.5s}
+.demo-bar:nth-child(7){height:70%;animation-delay:0.6s}
+.demo-bar:nth-child(8){height:55%;animation-delay:0.7s}
+@keyframes barPulse {
+  0%,100%{opacity:0.4;transform:scaleY(1)}
+  50%{opacity:1;transform:scaleY(1.2)}
+}
+.demo-label {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(245,197,24,0.12);
+  border: 1px solid var(--gold-border);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 100px;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+}
+.demo-topbar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 36px;
+  background: rgba(8,12,18,0.6);
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 8px;
+}
+.demo-dot { width: 8px; height: 8px; border-radius: 50%; }
+.demo-dot:nth-child(1){background:#FF5F57}
+.demo-dot:nth-child(2){background:#FFBD2E}
+.demo-dot:nth-child(3){background:#28CA41}
+
+/* FEATURES */
+.features {
+  padding: 80px 28px;
+  border-top: 1px solid var(--card-border);
+  position: relative;
+}
+.features-inner { max-width: 1040px; margin: 0 auto; }
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+  text-align: center;
+}
+h2.section-h {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(26px, 4vw, 42px);
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 52px;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+.feat {
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 26px 24px;
+  transition: border-color .25s, transform .25s;
+  position: relative;
+  overflow: hidden;
+}
+.feat::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-border), transparent);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.feat:hover { border-color: rgba(245,197,24,0.2); transform: translateY(-3px); }
+.feat:hover::before { opacity: 1; }
+.feat-icon { font-size: 28px; margin-bottom: 14px; }
+.feat h3 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.3px; }
+.feat p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+/* HOW IT WORKS */
+.how {
+  padding: 80px 28px;
+  border-top: 1px solid var(--card-border);
+  background: var(--bg2);
+}
+.how-inner { max-width: 760px; margin: 0 auto; }
+.steps { display: flex; flex-direction: column; gap: 0; margin-top: 40px; }
+.step {
+  display: flex;
+  gap: 24px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--card-border);
+  position: relative;
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 48px;
+  font-weight: 900;
+  color: var(--gold-dim);
+  line-height: 1;
+  flex-shrink: 0;
+  width: 54px;
+  letter-spacing: -2px;
+}
+.step-content h3 { font-family: 'Syne', sans-serif; font-size: 19px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.3px; }
+.step-content p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+/* PRICING */
+.pricing {
+  padding: 80px 28px;
+  border-top: 1px solid var(--card-border);
+}
+.pricing-inner { max-width: 920px; margin: 0 auto; text-align: center; }
+.price-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin-top: 44px;
+  text-align: left;
+}
+.price-card {
+  background: var(--bg2);
+  border: 1.5px solid var(--card-border);
+  border-radius: 16px;
+  padding: 26px 22px;
+  transition: transform .2s, border-color .2s;
+}
+.price-card:hover { transform: translateY(-3px); }
+.price-card.featured {
+  border-color: var(--gold);
+  background: linear-gradient(160deg, #13191f, var(--bg2));
+  position: relative;
+}
+.featured-badge {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: #080C12;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 12px;
+  border-radius: 100px;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.price-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 12px; }
+.price-card.featured .price-name { color: var(--gold); }
+.price-amount { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 900; color: white; line-height: 1; margin-bottom: 2px; letter-spacing: -1px; }
+.price-amount small { font-size: 13px; font-weight: 500; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+.price-period { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+.price-features { list-style: none; margin-bottom: 22px; display: flex; flex-direction: column; gap: 9px; }
+.price-features li { font-size: 13px; color: #94a3b8; display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+.check { color: var(--green); font-weight: 800; flex-shrink: 0; margin-top: 0px; }
+.price-cta {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: rgba(255,255,255,0.06);
+  color: white;
+  border: 1.5px solid var(--card-border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  transition: all .2s;
+}
+.price-card.featured .price-cta {
+  background: var(--gold);
+  color: #080C12;
+  border: none;
+}
+.price-cta:hover { filter: brightness(1.1); }
+.payment-note {
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.payment-note::before { content: '📱'; }
+
+/* CTA BANNER */
+.cta-banner {
+  margin: 0 28px 80px;
+  background: linear-gradient(135deg, #13191f, #0C1118);
+  border: 1px solid var(--gold-border);
+  border-radius: 20px;
+  padding: 60px 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-banner::before {
+  content: '';
+  position: absolute;
+  top: -60px; left: 50%;
+  transform: translateX(-50%);
+  width: 400px; height: 200px;
+  background: radial-gradient(ellipse, rgba(245,197,24,0.1), transparent 70%);
+  pointer-events: none;
+}
+.cta-banner h2 { font-family: 'Syne', sans-serif; font-size: clamp(24px,4vw,38px); font-weight: 900; letter-spacing: -1px; margin-bottom: 12px; }
+.cta-banner p { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+
+/* FOOTER */
+footer {
+  background: #050810;
+  border-top: 1px solid var(--card-border);
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+footer a { color: var(--muted); text-decoration: none; }
+footer a:hover { color: white; }
+
+/* MOBILE */
+@media(max-width:640px) {
+  nav { padding: 0 18px; }
+  .hero { padding: 60px 20px 50px; }
+  .features, .how, .pricing { padding: 52px 20px; }
+  .price-grid { grid-template-columns: 1fr 1fr; }
+  .cta-banner { margin: 0 16px 60px; padding: 40px 20px; }
+  h1 { letter-spacing: -1.5px; }
+  .step-num { font-size: 36px; width: 42px; }
+}
+@media(max-width:460px) {
+  .price-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo">Vizara<em>Studio</em></a>
+  <div class="nav-links">
+    <a href="/login" class="nav-login">Login</a>
+    <a href="/register" class="nav-start">Start Free →</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">AI Video Studio · Uganda</div>
+    <h1>Pro videos.<br><span class="accent">Without the camera.</span></h1>
+    <p class="hero-sub">Type your script. Pick a style. Get a 1080p video with AI voiceover, captions, and music — ready to post on TikTok, WhatsApp, or Instagram.</p>
+    <div class="hero-btns">
+      <a href="/register" class="btn-primary">🎬 Start Free — 4 Hours</a>
+      <a href="#pricing" class="btn-secondary">View Pricing</a>
+    </div>
+    <div class="proof-strip">
+      <div class="proof-avatars">
+        <div class="proof-avatar">😊</div>
+        <div class="proof-avatar">🤝</div>
+        <div class="proof-avatar">✨</div>
+      </div>
+      &nbsp;
+      <span class="stars">★★★★★</span>
+      &nbsp;Trusted by creators across Uganda
+    </div>
+  </div>
+
+  <div class="demo-wrap">
+    <div class="demo-frame">
+      <div class="demo-topbar">
+        <div class="demo-dot"></div>
+        <div class="demo-dot"></div>
+        <div class="demo-dot"></div>
+      </div>
+      <div class="demo-bars">
+        <div class="demo-bar"></div>
+        <div class="demo-bar"></div>
+        <div class="demo-bar"></div>
+        <div class="demo-bar"></div>
+        <div class="demo-bar"></div>
+        <div class="demo-bar"></div>
+        <div class="demo-bar"></div>
+        <div class="demo-bar"></div>
+      </div>
+      <div class="demo-label">⚡ Rendering your video…</div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="features-inner">
+    <div class="section-label">Features</div>
+    <h2 class="section-h">Everything you need<br>to create content</h2>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="feat-icon">🎤</div>
+        <h3>AI Voiceover</h3>
+        <p>Neural voices that sound human. Choose from 9 voices including Nigerian and Swahili accents — no microphone needed.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🎬</div>
+        <h3>Script to Video</h3>
+        <p>Type your script, pick a style, click render. Full video with captions, background, and music — ready to post.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">✂️</div>
+        <h3>Polish Raw Footage</h3>
+        <p>Upload your own video and add professional captions, background music, and branded lower-thirds in one click.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">📱</div>
+        <h3>1080p, No Watermark</h3>
+        <p>Export at full 1080p with no CapCut watermark on Pro plans. Your videos look like they cost millions to make.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🤖</div>
+        <h3>Auto-Post Schedule</h3>
+        <p>Set a topic and Vizara queues 5 videos per day automatically. Build a faceless brand page without daily work.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">💰</div>
+        <h3>100% Profit Margin</h3>
+        <p>No OpenAI or ElevenLabs fees. Every video you make costs you nothing extra — charge clients and keep everything.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="how-inner">
+    <div class="section-label">How it works</div>
+    <h2 class="section-h">From idea to posted video<br>in under 5 minutes</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h3>Write your script</h3>
+          <p>Type what you want to say — a product promo, motivational quote, business ad, anything. Or paste an existing script.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h3>Choose your style & voice</h3>
+          <p>Pick from 4 video styles and 9 AI voices. Set music, caption style, and aspect ratio for TikTok, Reels, or WhatsApp Status.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h3>Click render — done</h3>
+          <p>Our system queues your job instantly. You get notified when your video is ready. Download MP4 and post directly.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="pricing-inner">
+    <div class="section-label">Pricing</div>
+    <h2 class="section-h">Simple, affordable pricing</h2>
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-name">Free Trial</div>
+        <div class="price-amount">UGX 0</div>
+        <div class="price-period">4 hours · one time</div>
+        <ul class="price-features">
+          <li><span class="check">✓</span> 3 renders</li>
+          <li><span class="check">✓</span> All styles</li>
+          <li><span class="check">✓</span> Vizara watermark</li>
+          <li><span class="check">✓</span> Download MP4</li>
+        </ul>
+        <a href="/register" class="price-cta">Start Free Trial</a>
+      </div>
+      <div class="price-card featured">
+        <div class="featured-badge">Most Popular</div>
+        <div class="price-name">Weekly Pro</div>
+        <div class="price-amount">UGX 3,000<small>/week</small></div>
+        <div class="price-period">7 days access</div>
+        <ul class="price-features">
+          <li><span class="check">✓</span> 20 videos/day</li>
+          <li><span class="check">✓</span> No watermark</li>
+          <li><span class="check">✓</span> All 4 styles</li>
+          <li><span class="check">✓</span> All 9 AI voices</li>
+          <li><span class="check">✓</span> 1080p export</li>
+        </ul>
+        <a href="/upgrade" class="price-cta">Upgrade Now</a>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Monthly Pro</div>
+        <div class="price-amount">UGX 9,000<small>/mo</small></div>
+        <div class="price-period">30 days access</div>
+        <ul class="price-features">
+          <li><span class="check">✓</span> 50 videos/day</li>
+          <li><span class="check">✓</span> No watermark</li>
+          <li><span class="check">✓</span> Priority rendering</li>
+          <li><span class="check">✓</span> All features</li>
+        </ul>
+        <a href="/upgrade" class="price-cta">Get Monthly</a>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Auto Post</div>
+        <div class="price-amount">UGX 10,000<small>/mo</small></div>
+        <div class="price-period">Daily auto-generation</div>
+        <ul class="price-features">
+          <li><span class="check">✓</span> 5 videos/day queued</li>
+          <li><span class="check">✓</span> Set topic once</li>
+          <li><span class="check">✓</span> No watermark</li>
+          <li><span class="check">✓</span> 100 renders/day</li>
+        </ul>
+        <a href="/upgrade" class="price-cta">Get Auto Post</a>
+      </div>
+    </div>
+    <p class="payment-note">Pay via MTN MoMo or Airtel Money · Send proof on WhatsApp · Activated within 1 hour</p>
+  </div>
+</section>
+
+<div class="cta-banner">
+  <h2>Ready to start creating?</h2>
+  <p>Join creators in Uganda already using Vizara Studio to grow their pages.</p>
+  <a href="/register" class="btn-primary">🎬 Get 4 Hours Free — No Card Needed</a>
+</div>
+
+<footer>
+  <p>© 2026 Vizara Studio · Part of <strong>TrustedBiz</strong> · Built in Uganda for Uganda</p>
+  <p style="margin-top:8px;"><a href="/login">Login</a> · <a href="/register">Register</a> · <a href="#pricing">Pricing</a></p>
+</footer>
+
+</body>
+</html>

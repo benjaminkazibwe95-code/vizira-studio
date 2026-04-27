@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% if mode=='register' %}Create Account{% else %}Login{% endif %} — Vizara Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #F5C518;
+  --gold-dim: rgba(245,197,24,0.1);
+  --gold-border: rgba(245,197,24,0.2);
+  --bg: #080C12;
+  --bg2: #0C1118;
+  --bg3: #111820;
+  --text: #E8EDF5;
+  --muted: #6B7A8D;
+  --card-border: rgba(255,255,255,0.07);
+  --error-bg: rgba(239,68,68,0.1);
+  --error-border: rgba(239,68,68,0.25);
+  --error-text: #f87171;
+  --success-bg: rgba(34,197,94,0.08);
+  --success-border: rgba(34,197,94,0.25);
+  --success-text: #4ade80;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* BG GLOW */
+body::before {
+  content: '';
+  position: fixed;
+  top: -100px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 400px;
+  background: radial-gradient(ellipse, rgba(245,197,24,0.07), transparent 70%);
+  pointer-events: none;
+}
+
+/* BACK LINK */
+.back-link {
+  position: fixed;
+  top: 22px;
+  left: 24px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color .2s;
+}
+.back-link:hover { color: white; }
+
+/* CARD */
+.auth-card {
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 38px 34px;
+  width: 100%;
+  max-width: 420px;
+  position: relative;
+  animation: fadeUp 0.5s ease both;
+}
+/* top accent line */
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-border), transparent);
+  border-radius: 1px;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+.auth-logo {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.auth-logo a {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  text-decoration: none;
+  color: white;
+  letter-spacing: -0.5px;
+}
+.auth-logo em { color: var(--gold); font-style: normal; }
+
+.auth-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 5px;
+  letter-spacing: -0.5px;
+}
+.auth-sub {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+/* FLASH MESSAGES (server-side) */
+.flash-msg {
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error-text);
+  font-size: 13px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+}
+.flash-msg::before { content: '⚠'; flex-shrink: 0; }
+.flash-success {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+.flash-success::before { content: '✓'; }
+
+/* TRIAL NOTE */
+.trial-note {
+  background: var(--gold-dim);
+  border: 1px solid var(--gold-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+.trial-note strong { color: var(--gold); }
+.trial-note ul { list-style: none; margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.trial-note ul li::before { content: '✓ '; color: #22c55e; font-weight: 800; }
+
+/* FORM GROUPS */
+.fg { margin-bottom: 16px; position: relative; }
+.fg label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 7px;
+}
+.fg input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 14px;
+  background: var(--bg3);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: white;
+  outline: none;
+  font-family: inherit;
+  transition: border-color .2s, box-shadow .2s;
+  -webkit-appearance: none;
+}
+.fg input::placeholder { color: var(--muted); }
+.fg input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245,197,24,0.08);
+}
+/* FIX 5: inline field error state */
+.fg input.invalid {
+  border-color: var(--error-text);
+  box-shadow: 0 0 0 3px rgba(239,68,68,0.08);
+}
+.field-error {
+  display: none;
+  font-size: 12px;
+  color: var(--error-text);
+  margin-top: 5px;
+  padding-left: 2px;
+}
+.field-error.visible { display: block; }
+
+/* FIX 4: FILE SIZE INFO */
+.upload-hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+  padding-left: 2px;
+}
+
+/* SUBMIT BUTTON */
+.submit-btn {
+  width: 100%;
+  padding: 13px;
+  background: var(--gold);
+  color: #080C12;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: filter .2s, transform .15s, box-shadow .2s;
+  margin-top: 6px;
+  letter-spacing: -0.2px;
+  position: relative;
+  overflow: hidden;
+}
+.submit-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(245,197,24,0.2);
+}
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+/* loading spinner inside button */
+.submit-btn .btn-spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(8,12,18,0.3);
+  border-top-color: #080C12;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  margin: 0 auto;
+}
+.submit-btn.loading .btn-text { display: none; }
+.submit-btn.loading .btn-spinner { display: block; }
+@keyframes spin { to{ transform: rotate(360deg); } }
+
+/* FIX 5: UI ERROR BANNER (replaces alert()) */
+.ui-error-banner {
+  display: none;
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error-text);
+  font-size: 13px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  line-height: 1.5;
+  position: relative;
+}
+.ui-error-banner.visible { display: flex; gap: 10px; align-items: flex-start; }
+.ui-error-banner::before { content: '⚠'; flex-shrink: 0; }
+.error-dismiss {
+  position: absolute;
+  top: 8px; right: 12px;
+  background: none;
+  border: none;
+  color: var(--error-text);
+  cursor: pointer;
+  font-size: 16px;
+  opacity: 0.6;
+  padding: 0;
+  line-height: 1;
+}
+.error-dismiss:hover { opacity: 1; }
+
+.auth-switch {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.auth-switch a {
+  color: var(--gold);
+  text-decoration: none;
+  font-weight: 700;
+}
+.auth-switch a:hover { text-decoration: underline; }
+
+/* password strength */
+.pw-strength-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.06);
+  margin-top: 6px;
+  overflow: hidden;
+}
+.pw-strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  width: 0%;
+  transition: width .3s, background .3s;
+}
+</style>
+</head>
+<body>
+<a href="/" class="back-link">← Back to home</a>
+
+<div class="auth-card">
+  <div class="auth-logo"><a href="/">Vizara<em>Studio</em></a></div>
+
+  {# Server-side flash messages #}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}{% for cat, msg in messages %}
+  <div class="flash-msg {% if cat=='success' %}flash-success{% endif %}">{{ msg }}</div>
+  {% endfor %}{% endif %}
+  {% endwith %}
+
+  {# FIX 5: Client-side UI error banner — replaces alert() calls #}
+  <div class="ui-error-banner" id="uiError" role="alert">
+    <span id="uiErrorText"></span>
+    <button class="error-dismiss" onclick="hideError()" aria-label="Dismiss">×</button>
+  </div>
+
+  {% if mode == 'register' %}
+  <div class="auth-title">Create your account</div>
+  <div class="auth-sub">Start your 4-hour free trial — no card needed.</div>
+  <div class="trial-note">
+    <strong>🎬 Free trial includes:</strong>
+    <ul>
+      <li>4 hours full access</li>
+      <li>3 video renders</li>
+      <li>All styles & voices</li>
+      <li>Watermarked exports</li>
+    </ul>
+  </div>
+
+  <form method="POST" action="/register" id="registerForm" novalidate>
+    <div class="fg">
+      <label for="name">Full Name *</label>
+      <input type="text" id="name" name="name" placeholder="Your name" required autocomplete="name">
+      <div class="field-error" id="nameError">Please enter your full name.</div>
+    </div>
+    <div class="fg">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" placeholder="you@email.com" required autocomplete="email">
+      <div class="field-error" id="emailError">Please enter a valid email address.</div>
+    </div>
+    <div class="fg">
+      <label for="phone">Phone (MTN/Airtel for payments)</label>
+      <input type="tel" id="phone" name="phone" placeholder="e.g. 0772000000" autocomplete="tel">
+      <div class="field-error" id="phoneError">Enter a valid Ugandan phone number.</div>
+    </div>
+    <div class="fg">
+      <label for="password">Password *</label>
+      <input type="password" id="password" name="password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">
+      <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwStrength"></div></div>
+      <div class="field-error" id="passwordError">Password must be at least 6 characters.</div>
+    </div>
+    <button type="submit" class="submit-btn" id="registerBtn">
+      <span class="btn-text">🎬 Start Free Trial</span>
+      <span class="btn-spinner"></span>
+    </button>
+  </form>
+  <div class="auth-switch">Already have an account? <a href="/login">Login</a></div>
+
+  {% else %}
+  <div class="auth-title">Welcome back</div>
+  <div class="auth-sub">Login to your Vizara Studio account.</div>
+
+  <form method="POST" action="/login" id="loginForm" novalidate>
+    <div class="fg">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="you@email.com" required autocomplete="email">
+      <div class="field-error" id="emailError">Please enter a valid email address.</div>
+    </div>
+    <div class="fg">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Your password" required autocomplete="current-password">
+      <div class="field-error" id="passwordError">Please enter your password.</div>
+    </div>
+    <button type="submit" class="submit-btn" id="loginBtn">
+      <span class="btn-text">Login →</span>
+      <span class="btn-spinner"></span>
+    </button>
+  </form>
+  <div class="auth-switch">No account yet? <a href="/register">Start free trial</a></div>
+  {% endif %}
+</div>
+
+<script>
+/* ===================================================
+   FIX 5: Replace all alert() with proper UI errors
+   FIX 4: File / upload size validation hooks
+   FIX 2: No global state pollution
+   All validation is scoped to this module only.
+=================================================== */
+(function() {
+  'use strict';
+
+  /* ---- Error Banner ---- */
+  function showError(msg) {
+    const banner = document.getElementById('uiError');
+    const text   = document.getElementById('uiErrorText');
+    if (banner && text) {
+      text.textContent = msg;
+      banner.classList.add('visible');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+  window.hideError = function() {
+    const banner = document.getElementById('uiError');
+    if (banner) banner.classList.remove('visible');
+  };
+
+  /* ---- Field Error ---- */
+  function fieldError(inputEl, errorEl, show) {
+    if (!inputEl || !errorEl) return;
+    if (show) {
+      inputEl.classList.add('invalid');
+      errorEl.classList.add('visible');
+    } else {
+      inputEl.classList.remove('invalid');
+      errorEl.classList.remove('visible');
+    }
+  }
+
+  /* ---- Clear errors on focus ---- */
+  document.querySelectorAll('input').forEach(function(input) {
+    input.addEventListener('focus', function() {
+      window.hideError();
+      input.classList.remove('invalid');
+      const errEl = document.getElementById(input.id + 'Error');
+      if (errEl) errEl.classList.remove('visible');
+    });
+  });
+
+  /* ---- Password Strength (register only) ---- */
+  const pwInput = document.getElementById('password');
+  const pwBar   = document.getElementById('pwStrength');
+  if (pwInput && pwBar) {
+    pwInput.addEventListener('input', function() {
+      const v = pwInput.value;
+      let score = 0;
+      if (v.length >= 6)  score += 25;
+      if (v.length >= 10) score += 25;
+      if (/[A-Z]/.test(v) || /[0-9]/.test(v)) score += 25;
+      if (/[^A-Za-z0-9]/.test(v)) score += 25;
+      pwBar.style.width = score + '%';
+      pwBar.style.background = score <= 25 ? '#ef4444' :
+                               score <= 50 ? '#f59e0b' :
+                               score <= 75 ? '#3b82f6' : '#22c55e';
+    });
+  }
+
+  /* ---- FIX 4: File size validation (attach to any file inputs on page) ---- */
+  document.querySelectorAll('input[type="file"]').forEach(function(fileInput) {
+    fileInput.addEventListener('change', function() {
+      var maxMB = parseInt(fileInput.dataset.maxMb || '200', 10);
+      var maxBytes = maxMB * 1024 * 1024;
+      for (var i = 0; i < fileInput.files.length; i++) {
+        var file = fileInput.files[i];
+        if (file.size > maxBytes) {
+          showError('File "' + file.name + '" is too large. Maximum size is ' + maxMB + 'MB.');
+          fileInput.value = '';
+          return;
+        }
+        /* MIME type check */
+        var allowed = (fileInput.accept || '').split(',').map(function(t){ return t.trim(); });
+        if (allowed.length > 0 && allowed[0] !== '' && !allowed.some(function(t) {
+          return t === file.type || (t.endsWith('/*') && file.type.startsWith(t.replace('/*','')));
+        })) {
+          showError('File type not allowed. Please upload: ' + fileInput.accept);
+          fileInput.value = '';
+          return;
+        }
+      }
+    });
+  });
+
+  /* ---- Register Form Validation ---- */
+  var registerForm = document.getElementById('registerForm');
+  if (registerForm) {
+    registerForm.addEventListener('submit', function(e) {
+      window.hideError();
+      var valid = true;
+
+      var name  = document.getElementById('name');
+      var email = document.getElementById('email');
+      var phone = document.getElementById('phone');
+      var pw    = document.getElementById('password');
+
+      /* Name */
+      if (!name || name.value.trim().length < 2) {
+        fieldError(name, document.getElementById('nameError'), true);
+        valid = false;
+      }
+
+      /* Email */
+      var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || !emailRe.test(email.value.trim())) {
+        fieldError(email, document.getElementById('emailError'), true);
+        valid = false;
+      }
+
+      /* Phone (optional but validate format if entered) */
+      if (phone && phone.value.trim()) {
+        var phoneRe = /^(\+?256|0)[0-9]{9}$/;
+        if (!phoneRe.test(phone.value.replace(/\s/g,''))) {
+          fieldError(phone, document.getElementById('phoneError'), true);
+          valid = false;
+        }
+      }
+
+      /* Password */
+      if (!pw || pw.value.length < 6) {
+        fieldError(pw, document.getElementById('passwordError'), true);
+        valid = false;
+      }
+
+      if (!valid) {
+        e.preventDefault();
+        showError('Please fix the errors above before continuing.');
+        return;
+      }
+
+      /* Loading state */
+      var btn = document.getElementById('registerBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('loading');
+      }
+    });
+  }
+
+  /* ---- Login Form Validation ---- */
+  var loginForm = document.getElementById('loginForm');
+  if (loginForm) {
+    loginForm.addEventListener('submit', function(e) {
+      window.hideError();
+      var valid = true;
+
+      var email = document.getElementById('email');
+      var pw    = document.getElementById('password');
+
+      var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || !emailRe.test(email.value.trim())) {
+        fieldError(email, document.getElementById('emailError'), true);
+        valid = false;
+      }
+
+      if (!pw || pw.value.length === 0) {
+        fieldError(pw, document.getElementById('passwordError'), true);
+        valid = false;
+      }
+
+      if (!valid) {
+        e.preventDefault();
+        showError('Please fill in all required fields correctly.');
+        return;
+      }
+
+      var btn = document.getElementById('loginBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('loading');
+      }
+    });
+  }
+
+})();
+</script>
+
+</body>
+</html>

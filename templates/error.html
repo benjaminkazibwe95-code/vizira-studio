@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ code }} Error — Vizara Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F5C518;--bg:#080C12;--bg2:#0C1118;--text:#E8EDF5;--muted:#6B7A8D;--border:rgba(255,255,255,0.07);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;}
+.code{font-family:'Syne',sans-serif;font-size:96px;font-weight:900;color:var(--gold);line-height:1;letter-spacing:-4px;opacity:0.3;}
+h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin:12px 0 8px;}
+p{color:var(--muted);font-size:15px;margin-bottom:28px;}
+.btn{background:var(--gold);color:#080C12;font-size:14px;font-weight:700;padding:12px 28px;border-radius:10px;text-decoration:none;}
+.btn:hover{filter:brightness(1.08);}
+</style>
+</head>
+<body>
+<div class="code">{{ code }}</div>
+<h1>{{ 'Page Not Found' if code==404 else 'Access Denied' if code==403 else 'File Too Large' if code==413 else 'Something Went Wrong' }}</h1>
+<p>{{ message }}</p>
+<a href="/dashboard" class="btn">← Go to Dashboard</a>
+</body>
+</html>

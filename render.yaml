@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: vizara-studio
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --bind 0.0.0.0:$PORT --timeout 300
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        value: change-this-password
+    disk:
+      name: vizara-data
+      mountPath: /opt/render/project/src
+      sizeGB: 1

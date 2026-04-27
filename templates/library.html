@@ -1,0 +1,87 @@
+<!-- ================================================================
+  LIBRARY PAGE
+================================================================ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Library — Vizara Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F5C518;--gold-dim:rgba(245,197,24,0.1);--gold-border:rgba(245,197,24,0.2);--bg:#080C12;--bg2:#0C1118;--bg3:#111820;--text:#E8EDF5;--muted:#6B7A8D;--border:rgba(255,255,255,0.07);--green:#22C55E;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+nav{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(8,12,18,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.nav-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:900;text-decoration:none;color:white;letter-spacing:-0.5px;}
+.nav-logo em{color:var(--gold);font-style:normal;}
+.layout{display:flex;flex:1;}
+aside{width:220px;background:var(--bg2);border-right:1px solid var(--border);padding:20px 0;flex-shrink:0;position:sticky;top:58px;height:calc(100vh - 58px);}
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:11px 20px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s,background .2s;border-left:2px solid transparent;}
+.sidebar-link:hover{color:white;background:rgba(255,255,255,0.03);}
+.sidebar-link.active{color:var(--gold);border-left-color:var(--gold);background:var(--gold-dim);}
+.sidebar-link .icon{font-size:16px;width:20px;text-align:center;}
+.sidebar-divider{height:1px;background:var(--border);margin:10px 16px;}
+main{flex:1;padding:32px 28px;}
+.page-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:900;margin-bottom:24px;letter-spacing:-0.5px;}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;}
+.video-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:transform .2s,border-color .2s;}
+.video-card:hover{transform:translateY(-3px);border-color:var(--gold-border);}
+.video-thumb{aspect-ratio:9/16;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;}
+.video-thumb-label{position:absolute;bottom:8px;left:8px;background:rgba(8,12,18,0.8);font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;color:var(--gold);}
+.video-info{padding:14px;}
+.video-info h4{font-size:13px;font-weight:700;margin-bottom:4px;}
+.video-info p{font-size:11px;color:var(--muted);}
+.video-actions{display:flex;gap:8px;margin-top:10px;}
+.video-btn{flex:1;text-align:center;padding:7px;border-radius:7px;font-size:12px;font-weight:700;text-decoration:none;border:1px solid var(--border);color:var(--text);transition:background .2s;}
+.video-btn.primary{background:var(--gold);color:#080C12;border-color:transparent;}
+.video-btn:hover{background:rgba(255,255,255,0.07);}
+.video-btn.primary:hover{filter:brightness(1.08);}
+.empty{text-align:center;padding:80px 20px;color:var(--muted);}
+.empty .icon{font-size:48px;margin-bottom:14px;}
+.empty a{display:inline-block;margin-top:16px;background:var(--gold);color:#080C12;font-size:14px;font-weight:700;padding:12px 28px;border-radius:10px;text-decoration:none;}
+@media(max-width:768px){aside{display:none;}main{padding:20px 16px;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">Vizara<em>Studio</em></a>
+</nav>
+<div class="layout">
+  <aside>
+    <a href="/dashboard" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    <a href="/create" class="sidebar-link"><span class="icon">🎬</span> Create Video</a>
+    <a href="/library" class="sidebar-link active"><span class="icon">📁</span> My Library</a>
+    <div class="sidebar-divider"></div>
+    <a href="/upgrade" class="sidebar-link"><span class="icon">⚡</span> Upgrade</a>
+    <a href="/logout" class="sidebar-link"><span class="icon">🚪</span> Logout</a>
+  </aside>
+  <main>
+    <div class="page-title">📁 My Library</div>
+    {% if jobs %}
+    <div class="video-grid">
+      {% for job in jobs %}
+      <div class="video-card">
+        <div class="video-thumb">🎬
+          <span class="video-thumb-label">{{ 'Script→Vid' if job.type=='script_to_video' else 'Polished' }}</span>
+        </div>
+        <div class="video-info">
+          <h4>{{ job.type.replace('_',' ').title() }}</h4>
+          <p>{{ job.created_at[:10] if job.created_at else 'Unknown date' }}</p>
+          <div class="video-actions">
+            <a href="/download/{{ job.id }}" class="video-btn primary">⬇ Download</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="icon">🎬</div>
+      <p>No completed videos yet.</p>
+      <a href="/create">Create Your First Video →</a>
+    </div>
+    {% endif %}
+  </main>
+</div>
+</body>
+</html>
